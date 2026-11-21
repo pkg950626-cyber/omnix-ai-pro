@@ -73,9 +73,9 @@ function VideoStudio() {
   const cost = model?.credit_cost ?? (costs ? videoCost(seconds, costs) : 0);
 
   async function run(p = prompt, s = style, a = aspect, sec = seconds, res = resolution, m = modelId, img = image?.path ?? null) {
-    if (!p.trim()) return toast.error("Describe the video you want.");
-    if (a === "1:1") return toast.error("Square video isn't supported by the connected video models.");
-    if (mode === "image" && !img) return toast.error("Upload a starting image.");
+    if (!p.trim()) { toast.error("Describe the video you want."); return; }
+    if (a === "1:1") { toast.error("Square video isn't supported by the connected video models."); return; }
+    if (mode === "image" && !img) { toast.error("Upload a starting image."); return; }
     setLoading(true);
     try {
       await start({ data: { prompt: p, style: s, aspect: a, seconds: sec, resolution: res, modelId: m, imagePath: mode === "image" ? img : null, kind: "video" } });

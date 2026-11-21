@@ -90,7 +90,7 @@ export function GeneratingState({ label, progress }: { label: string; progress?:
 }
 
 /** Plays ordered clips back-to-back as one continuous video. */
-export function ClipPlayer({ urls, className }: { urls: string[]; className?: string }) {
+export function ClipPlayer({ urls, className }: { urls: string[]; className?: string | undefined }) {
   const [i, setI] = useState(0);
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => setI(0), [urls.join("|")]);
@@ -174,7 +174,7 @@ export function useGifFinisher(gens: Generation[] | undefined) {
   return progress;
 }
 
-export function GenerationCard({ gen, onRetry, compact, gifProgress }: { gen: Generation; onRetry?: (g: Generation) => void; compact?: boolean; gifProgress?: number }) {
+export function GenerationCard({ gen, onRetry, compact, gifProgress }: { gen: Generation; onRetry?: (g: Generation) => void; compact?: boolean; gifProgress?: number | undefined }) {
   const qc = useQueryClient();
   const cancel = useServerFn(cancelGeneration);
   const [busy, setBusy] = useState(false);
@@ -225,7 +225,7 @@ export function GenerationCard({ gen, onRetry, compact, gifProgress }: { gen: Ge
                 title={gen.is_saved ? "Remove from library" : "Save to library"}
                 onClick={async () => {
                   const { error } = await supabase.from("generations").update({ is_saved: !gen.is_saved }).eq("id", gen.id);
-                  if (error) return toast.error(error.message);
+                  if (error) { toast.error(error.message); return; }
                   refresh();
                 }}
               >
@@ -270,7 +270,7 @@ export function GenerationCard({ gen, onRetry, compact, gifProgress }: { gen: Ge
                   if (!confirm("Delete this generation permanently?")) return;
                   if (gen.output_paths.length) await supabase.storage.from("media").remove(gen.output_paths);
                   const { error } = await supabase.from("generations").delete().eq("id", gen.id);
-                  if (error) return toast.error(error.message);
+                  if (error) { toast.error(error.message); return; }
                   refresh();
                 }}
               >

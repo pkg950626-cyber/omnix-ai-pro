@@ -56,8 +56,8 @@ function GifStudio() {
   const cost = mode === "video" ? 0 : (costs?.["gif"] ?? 20);
 
   async function run() {
-    if (mode !== "video" && !prompt.trim()) return toast.error("Describe the animation.");
-    if (mode !== "text" && !source) return toast.error(mode === "image" ? "Upload an image." : "Upload a video.");
+    if (mode !== "video" && !prompt.trim()) { toast.error("Describe the animation."); return; }
+    if (mode !== "text" && !source) { toast.error(mode === "image" ? "Upload an image." : "Upload a video."); return; }
     setLoading(true);
     try {
       await create({ data: { mode, prompt, style, seconds, aspect: "16:9", sourcePath: source?.path ?? null, gif: { fps, width: Number(width), speed: Number(speed) } } });

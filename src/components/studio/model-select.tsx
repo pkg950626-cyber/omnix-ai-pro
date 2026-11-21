@@ -2,9 +2,9 @@ import { Lock } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { AiModel } from "./use-studio";
 
-export function ModelSelect({ models, value, onChange }: { models: (AiModel & { locked: boolean })[]; value?: string; onChange: (v: string) => void }) {
+export function ModelSelect({ models, value, onChange }: { models: (AiModel & { locked: boolean })[]; value?: string | undefined; onChange: (v: string) => void }) {
   return (
-    <Select value={value} onValueChange={onChange}>
+    <Select {...(value ? { value } : {})} onValueChange={onChange}>
       <SelectTrigger className="w-full bg-background/50"><SelectValue placeholder="Choose a model" /></SelectTrigger>
       <SelectContent>
         {models.map((m) => (

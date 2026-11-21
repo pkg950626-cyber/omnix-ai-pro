@@ -44,12 +44,12 @@ function ResetPassword() {
         className="space-y-4"
         onSubmit={async (e) => {
           e.preventDefault();
-          if (password.length < 8) return toast.error("Password needs at least 8 characters");
-          if (password !== confirm) return toast.error("Passwords don't match");
+          if (password.length < 8) { toast.error("Password needs at least 8 characters"); return; }
+          if (password !== confirm) { toast.error("Passwords don't match"); return; }
           setLoading(true);
           const { error } = await supabase.auth.updateUser({ password });
           setLoading(false);
-          if (error) return toast.error(error.message);
+          if (error) { toast.error(error.message); return; }
           toast.success("Password updated");
           navigate({ to: "/dashboard" });
         }}

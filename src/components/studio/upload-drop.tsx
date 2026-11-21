@@ -17,7 +17,7 @@ export function UploadDrop({ accept, label, value, onChange, maxMb = 50 }: { acc
           const f = e.target.files?.[0];
           e.target.value = "";
           if (!f) return;
-          if (f.size > maxMb * 1024 * 1024) return toast.error(`File must be under ${maxMb} MB`);
+          if (f.size > maxMb * 1024 * 1024) { toast.error(`File must be under ${maxMb} MB`); return; }
           setBusy(true);
           try {
             const path = await uploadToMedia(f, f.name);

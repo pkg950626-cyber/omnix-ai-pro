@@ -92,7 +92,7 @@ export async function charge(acct: ServerAccount, cost: number, description: str
     _delta: -amount,
     _kind: "spend",
     _description: description,
-    _ref_id: refId ?? undefined,
+    ...(refId ? { _ref_id: refId } : {}),
   });
   if (error) {
     if (error.message.includes("INSUFFICIENT_CREDITS")) {

@@ -65,7 +65,7 @@ function ImageStudio() {
   const cost = unit * Number(count);
 
   async function run(p = prompt, s = style, a = aspect, q = quality, c = Number(count), m = modelId) {
-    if (!p.trim()) return toast.error("Describe the image you want.");
+    if (!p.trim()) { toast.error("Describe the image you want."); return; }
     setLoading(true);
     setLatest(null);
     try {

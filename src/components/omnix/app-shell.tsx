@@ -4,7 +4,9 @@ import {
   LayoutDashboard, MessageSquare, Image as ImageIcon, Clapperboard, Film, Wrench, FolderOpen,
   Gem, Coins, History, UserRound, Settings, ShieldCheck, LogOut, Menu, X, Construction,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { touchLastSeen } from "@/lib/account.functions";
 import { OmnixLogo } from "./logo";
 import { useAccount, signOut } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -145,6 +147,10 @@ function AccountBlocked({ status }: { status: string }) {
 
 export function AppShell() {
   const [open, setOpen] = useState(false);
+  const touch = useServerFn(touchLastSeen);
+  useEffect(() => {
+    touch().catch(() => {});
+  }, [touch]);
   const { data: account } = useAccount();
   const { data: settings } = useSiteSettings();
 
