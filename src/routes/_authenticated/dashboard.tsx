@@ -23,11 +23,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 const SHORTCUTS = [
-  { to: "/chat", label: "AI Chat", icon: MessageSquare, body: "Ask, write, code" },
   { to: "/image", label: "Image", icon: ImageIcon, body: "Text to image" },
   { to: "/video", label: "Video", icon: Clapperboard, body: "Text & image to video" },
   { to: "/gif", label: "GIF", icon: Film, body: "Animated loops" },
-  { to: "/tools", label: "AI Tools", icon: Wrench, body: "Writer, translator & more" },
 ] as const;
 
 function Dashboard() {
@@ -96,7 +94,7 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-3">
         {SHORTCUTS.map((s) => (
           <Link key={s.to} to={s.to} className="glass group rounded-2xl p-4 transition hover:-translate-y-0.5 hover:shadow-glow">
             <div className="grid size-10 place-items-center rounded-xl bg-primary-gradient"><s.icon className="size-5 text-primary-foreground" /></div>
@@ -108,12 +106,12 @@ function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
         <div className="glass rounded-2xl p-5">
-          <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Recent chats</h2><Link to="/chat" className="text-xs text-primary hover:underline">New chat</Link></div>
+          <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Recent chats</h2></div>
           <div className="space-y-1">
             {extra?.chats.map((c) => (
-              <Link key={c.id} to="/chat/$threadId" params={{ threadId: c.id }} className="flex items-center justify-between rounded-lg px-2 py-2 text-sm hover:bg-accent">
+              <div key={c.id} className="flex items-center justify-between rounded-lg px-2 py-2 text-sm">
                 <span className="truncate">{c.title}</span><span className="ml-2 shrink-0 text-xs text-muted-foreground">{relativeTime(c.updated_at)}</span>
-              </Link>
+              </div>
             ))}
             {!extra?.chats.length && <p className="py-4 text-sm text-muted-foreground">No conversations yet.</p>}
           </div>

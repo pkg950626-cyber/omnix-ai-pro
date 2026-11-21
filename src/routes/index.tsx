@@ -54,7 +54,7 @@ function Landing() {
         </nav>
         <div className="flex items-center gap-2">
           {!user && <Button asChild variant="ghost"><Link to="/auth">Sign in</Link></Button>}
-          <Button asChild variant="hero"><Link to={cta.to} search={user ? undefined : { mode: "signup" }}>{cta.label}</Link></Button>
+          <Button asChild variant="hero"><Link to={cta.to} {...(user ? {} : { search: { mode: "signup" as const } })}>{cta.label}</Link></Button>
         </div>
       </header>
 
@@ -70,7 +70,7 @@ function Landing() {
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted-foreground">{s?.hero_subtitle}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild variant="hero" size="lg"><Link to={cta.to} search={user ? undefined : { mode: "signup" }}>{cta.label} <ArrowRight /></Link></Button>
+            <Button asChild variant="hero" size="lg"><Link to={cta.to} {...(user ? {} : { search: { mode: "signup" as const } })}>{cta.label} <ArrowRight /></Link></Button>
             <Button asChild variant="glass" size="lg"><a href="#pricing">See plans</a></Button>
           </div>
           <div className="mt-10 flex flex-wrap gap-6 text-sm text-muted-foreground">
@@ -123,7 +123,7 @@ function Landing() {
                   ))}
                 </ul>
                 <Button asChild variant={featured ? "hero" : "glass"} className="mt-6">
-                  <Link to={user ? "/plans" : "/auth"} search={user ? undefined : { mode: "signup" }}>{p.price_cents === 0 ? "Start free" : `Choose ${p.name}`}</Link>
+                  <Link to={user ? "/plans" : "/auth"} {...(user ? {} : { search: { mode: "signup" as const } })}>{p.price_cents === 0 ? "Start free" : `Choose ${p.name}`}</Link>
                 </Button>
               </div>
             );

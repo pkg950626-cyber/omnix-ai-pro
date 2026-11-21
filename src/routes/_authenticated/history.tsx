@@ -37,7 +37,7 @@ function HistoryPage() {
           {gens.map((g) => (
             <div key={g.id}>
               <div className="mb-1.5 px-1 text-xs uppercase tracking-wider text-muted-foreground">{g.kind}</div>
-              <GenerationCard gen={g} gifProgress={gifProgress[g.id]} onRetry={(x) => navigate({ to: x.kind === "voice" ? "/tools" : (`/${x.kind}` as "/image") })} />
+              <GenerationCard gen={g} gifProgress={gifProgress[g.id]} onRetry={(x) => navigate({ to: x.kind === "video" ? "/video" : x.kind === "gif" ? "/gif" : "/image" })} />
             </div>
           ))}
         </div>
