@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import type { Json } from "@/integrations/supabase/types";
 
 const bodySchema = z.object({
   threadId: z.string().uuid(),
@@ -78,18 +79,29 @@ export const Route = createFileRoute("/api/chat")({
           }
         }
 
-        if (body.trigger === "submit-message") {
-          if (!body.message) return jsonError(400, "Message missing.");
+        // Save the user's message unless it is already stored (regenerate after a failed send).
+        let alreadySaved = false;
+        if (body.message && body.trigger === "regenerate-message") {
+          const { data: existing } = await caller.supabase
+            .from("chat_messages")
+            .select("id")
+            .eq("conversation_id", thread.id)
+            .eq("client_id", body.message.id)
+            .maybeSingle();
+          alreadySaved = !!existing;
+        }
+        if (body.trigger === "submit-message" && !body.message) return jsonError(400, "Message missing.");
+        if (body.message && !alreadySaved) {
           const { error } = await caller.supabase.from("chat_messages").insert({
             conversation_id: thread.id,
             user_id: caller.userId,
             role: "user",
             client_id: body.message.id,
-            parts: body.message.parts as never,
+            parts: body.message.parts as Json,
             model_id: modelId,
           });
           if (error) return jsonError(500, "Could not save your message.");
-        } else {
+        } else if (body.trigger === "regenerate-message") {
           // Regenerate: drop assistant replies after the latest user message.
           const { data: lastUser } = await caller.supabase
             .from("chat_messages")
@@ -159,7 +171,7 @@ export const Route = createFileRoute("/api/chat")({
                   user_id: caller.userId,
                   role: "assistant",
                   client_id: assistantId,
-                  parts: [{ type: "text", text }] as never,
+                  parts: [{ type: "text", text }],
                   model_id: modelId,
                 });
               } else if (charged > 0) {

@@ -16,9 +16,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const NAV = [
   { to: "/dashboard", label: "Home", icon: LayoutDashboard },
+  { to: "/chat", label: "AI Chat", icon: MessageSquare },
   { to: "/image", label: "Image Generator", icon: ImageIcon },
   { to: "/video", label: "Video Generator", icon: Clapperboard },
   { to: "/gif", label: "GIF Generator", icon: Film },
+  { to: "/tools", label: "AI Tools", icon: Wrench },
   { to: "/library", label: "My Library", icon: FolderOpen },
   { to: "/plans", label: "Plans", icon: Gem },
   { to: "/credits", label: "Credits", icon: Coins },
