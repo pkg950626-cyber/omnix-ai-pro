@@ -238,15 +238,18 @@ export const adminTestModel = createServerFn({ method: "POST" })
         // Media generation is expensive; verify provider reachability with the default chat model instead.
         throw Object.assign(new Error("skip"), { code: "skip" });
       }
-      const { generateText } = await import("@lovable.dev/ai-gateway");
-      await (generateText as unknown as (o: unknown) => Promise<unknown>)({ model: model.id, messages: [{ role: "user", content: "Reply with OK." }], maxOutputTokens: 5 });
+      const { generateChatCompletion } = await import("@lovable.dev/ai-gateway");
+      await (generateChatCompletion as unknown as (o: unknown) => Promise<unknown>)({ model: model.id, messages: [{ role: "user", content: "Reply with OK." }] });
     } catch (e) {
       const err = e as { code?: string; message?: string };
       if (err.code === "skip") { ok = true; errMsg = "Media models are checked on real generations; see failures below."; }
       else {
         ok = false;
+        if (err.code === "payment_required") { errMsg = "The AI usage balance that powers generations is empty. Top up AI usage in your Lovable workspace (Settings, Plans and credits)."; }
+        else {
         const { friendlyAiError } = await import("@/server/account.server");
         errMsg = friendlyAiError(e);
+        }
       }
     }
     await admin.from("ai_models").update({ last_test_at: new Date().toISOString(), last_test_ok: ok, last_test_error: errMsg }).eq("id", data.id);

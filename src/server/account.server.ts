@@ -127,7 +127,7 @@ export function friendlyAiError(e: unknown): string {
     case "rate_limited":
       return "The AI service is busy right now. Please try again in a moment.";
     case "payment_required":
-      return "The platform's AI usage balance is exhausted. The site owner needs to top up AI credits.";
+      return "OMNIX AI's generation service is temporarily unavailable. Your credits were not charged. Please try again later.";
     case "permission_denied":
       return "This AI model isn't available for this workspace right now.";
     case "request_rejected":
