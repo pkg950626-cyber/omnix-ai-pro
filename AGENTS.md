@@ -40,3 +40,4 @@ use the editor.
 - Generated files go in the private `media` bucket at `<userId>/...`; the UI shows them with signed URLs. Public buckets are blocked in this workspace.
 - Long videos are produced as sequential provider clips (one generation row, ordered `output_paths`), started and advanced by the `pollGeneration` server function so jobs survive refreshes.
 - Styling uses tokens/utilities from `src/styles.css` (`glass`, `text-signal`, `bg-primary-gradient`, `shadow-glow`, button variants `hero`/`glass`); no raw color classes in components.
+- Owner panel actions live in `src/lib/admin.functions.ts`; each handler calls `ownerAdmin()` (is_owner via caller RLS) before using the service client and writes an `admin_logs` row. Why: owner checks must never be frontend-only.
