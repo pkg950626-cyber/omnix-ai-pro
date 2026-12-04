@@ -1,10 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { publicBackendConfig } from "@/lib/backend-config";
 
 function publicClient() {
-  const url = process.env["SUPABASE_URL"]!;
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+  const { url, key } = publicBackendConfig();
   return createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, storage: undefined },
     global: {
@@ -20,7 +20,12 @@ function publicClient() {
 
 /** Public site content: settings, active plans, credit costs, announcements. */
 export const getPublicSite = createServerFn({ method: "GET" }).handler(async () => {
-  const sb = publicClient();
+  let sb: ReturnType<typeof publicClient>;
+  try {
+    sb = publicClient();
+  } catch {
+    return { settings: null, plans: [], costs: [], announcements: [] };
+  }
   const [settings, plans, costs, announcements] = await Promise.all([
     sb.from("site_settings").select("site_name, tagline, logo_url, hero_title, hero_subtitle, banner_text, banner_enabled, footer_text, support_email, support_links, maintenance_mode, maintenance_message, tools_enabled, starting_credits").eq("id", 1).single(),
     sb.from("plans").select("*").eq("is_active", true).order("sort_order"),

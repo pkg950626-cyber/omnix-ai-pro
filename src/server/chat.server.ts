@@ -17,9 +17,8 @@ export function isConnectedChatModel(id: string): id is ChatModelId {
 
 /** Verifies the bearer token from the browser and returns an RLS client for that user. */
 export async function userFromRequest(request: Request) {
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) throw new Error("Backend is not configured.");
+  const { publicBackendConfig } = await import("@/lib/backend-config");
+  const { url, key } = publicBackendConfig();
   const auth = request.headers.get("authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!token || token.split(".").length !== 3) return null;
