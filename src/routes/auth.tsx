@@ -2,10 +2,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, MailCheck } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthLayout } from "@/components/omnix/auth-layout";
-import { GoogleButton } from "@/components/omnix/google-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,9 +17,9 @@ export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Sign in — OMNIX AI" },
+      { title: "Sign in — OMNIX AI PRO" },
       { name: "description", content: "Sign in or create your OMNIX AI account to chat, generate images, videos and GIFs." },
-      { property: "og:title", content: "Sign in — OMNIX AI" },
+      { property: "og:title", content: "Sign in — OMNIX AI PRO" },
       { property: "og:description", content: "Access your OMNIX AI studio." },
     ],
   }),
@@ -38,11 +37,14 @@ function safePath(p?: string) {
   }
 }
 
-const signupSchema = z.object({
-  username: z.string().trim().min(3, "Username needs at least 3 characters").max(20).regex(/^[a-zA-Z0-9_]+$/, "Letters, numbers and underscores only"),
-  email: z.string().trim().email("Enter a valid email").max(255),
-  password: z.string().min(8, "Password needs at least 8 characters").max(72),
-});
+const signupSchema = z
+  .object({
+    fullName: z.string().trim().min(2, "Enter your full name").max(80, "Name is too long"),
+    email: z.string().trim().email("Enter a valid email").max(255),
+    password: z.string().min(8, "Password needs at least 8 characters").max(72),
+    confirm: z.string(),
+  })
+  .refine((d) => d.password === d.confirm, { message: "Passwords don't match", path: ["confirm"] });
 
 function AuthPage() {
   const search = Route.useSearch();
@@ -51,9 +53,9 @@ function AuthPage() {
   const [mode, setMode] = useState<"login" | "signup">(search.mode ?? "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [username, setUsername] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
-  const [sentTo, setSentTo] = useState<string | null>(null);
 
   useEffect(() => {
     if (ready && user) navigate({ href: safePath(search.redirect), replace: true });
@@ -64,18 +66,24 @@ function AuthPage() {
     setLoading(true);
     try {
       if (mode === "signup") {
-        const parsed = signupSchema.safeParse({ username, email, password });
+        const parsed = signupSchema.safeParse({ fullName, email, password, confirm });
         if (!parsed.success) throw new Error(parsed.error.issues[0]?.message);
         const { data, error } = await supabase.auth.signUp({
           email: parsed.data.email,
           password: parsed.data.password,
-          options: { emailRedirectTo: window.location.origin + "/auth", data: { username: parsed.data.username, display_name: parsed.data.username } },
+          options: { emailRedirectTo: window.location.origin + "/auth", data: { full_name: parsed.data.fullName, display_name: parsed.data.fullName } },
         });
-        if (error) throw error;
-        if (!data.session) setSentTo(parsed.data.email);
+        if (error) {
+          if (/already registered|already exists/i.test(error.message)) throw new Error("An account with this email already exists. Sign in instead.");
+          throw error;
+        }
+        // Protection against email enumeration returns a user with no identities for existing emails.
+        if (data.user && (data.user.identities?.length ?? 0) === 0) throw new Error("An account with this email already exists. Sign in instead.");
+        if (!data.session) throw new Error("Account created, but sign-in didn't start. Please sign in.");
+        toast.success("Welcome to OMNIX AI PRO");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) throw error;
+        if (error) throw new Error(/invalid login/i.test(error.message) ? "Wrong email or password." : error.message);
       }
     } catch (err) {
       toast.error((err as Error).message);
@@ -84,24 +92,10 @@ function AuthPage() {
     }
   }
 
-  if (sentTo) {
-    return (
-      <AuthLayout title="Check your inbox" subtitle={`We sent a verification link to ${sentTo}.`}>
-        <div className="flex flex-col items-center gap-4 text-center">
-          <div className="relative grid size-16 place-items-center rounded-full bg-primary-gradient shadow-glow">
-            <MailCheck className="size-7 text-primary-foreground" />
-          </div>
-          <p className="text-sm text-muted-foreground">Open the link to verify your email, then sign in. Check spam if it doesn't arrive in a minute.</p>
-          <Button variant="glass" className="w-full" onClick={() => { setSentTo(null); setMode("login"); }}>Back to sign in</Button>
-        </div>
-      </AuthLayout>
-    );
-  }
-
   return (
     <AuthLayout
       title={mode === "login" ? "Welcome back" : "Create your account"}
-      subtitle={mode === "login" ? "Sign in to your OMNIX AI studio." : "Start with 100 free credits."}
+      subtitle={mode === "login" ? "Sign in to your OMNIX AI PRO studio." : "Start with 100 free credits."}
       footer={<span>By continuing you agree to use OMNIX AI responsibly.</span>}
     >
       <Tabs value={mode} onValueChange={(v) => setMode(v as "login" | "signup")}>
@@ -110,15 +104,11 @@ function AuthPage() {
           <TabsTrigger value="signup">Sign up</TabsTrigger>
         </TabsList>
       </Tabs>
-      <GoogleButton />
-      <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-        <div className="h-px flex-1 bg-border" /> or with email <div className="h-px flex-1 bg-border" />
-      </div>
       <form onSubmit={submit} className="space-y-4">
         {mode === "signup" && (
           <div className="space-y-1.5">
-            <Label htmlFor="username">Username</Label>
-            <Input id="username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="nova_creator" autoComplete="username" required />
+            <Label htmlFor="fullName">Full name</Label>
+            <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Ayesha Khan" autoComplete="name" required />
           </div>
         )}
         <div className="space-y-1.5">
@@ -132,6 +122,12 @@ function AuthPage() {
           </div>
           <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" autoComplete={mode === "login" ? "current-password" : "new-password"} required />
         </div>
+        {mode === "signup" && (
+          <div className="space-y-1.5">
+            <Label htmlFor="confirm">Confirm password</Label>
+            <Input id="confirm" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="••••••••" autoComplete="new-password" required />
+          </div>
+        )}
         <Button type="submit" variant="hero" size="lg" className="w-full" disabled={loading}>
           {loading && <Loader2 className="animate-spin" />}
           {mode === "login" ? "Sign in" : "Create account"}

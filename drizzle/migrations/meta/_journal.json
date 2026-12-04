@@ -29,6 +29,13 @@
       "when": 1795610630785,
       "tag": "0003_credit_costs_public_read_predicate",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796404059850,
+      "tag": "0004_lock_owner_grant",
+      "breakpoints": true
     }
   ]
 }
