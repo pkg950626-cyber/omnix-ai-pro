@@ -36,6 +36,13 @@
       "when": 1796404059850,
       "tag": "0004_lock_owner_grant",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796478267843,
+      "tag": "0005_owner_grant_first_signup",
+      "breakpoints": true
     }
   ]
 }
