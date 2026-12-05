@@ -151,7 +151,7 @@ export async function advanceGeneration(gen: Tables<"generations">): Promise<Tab
     const overall = Math.round(((idx + clipProgress / 100) / total) * (gen.kind === "gif" ? 90 : 100));
     const { data } = await admin
       .from("generations")
-      .update({ progress: overall, params: { ...params, clipProgress } as unknown as Json })
+      .update({ progress: overall, params: { ...params, clipProgress } as never })
       .eq("id", gen.id)
       .select("*")
       .single();
@@ -178,7 +178,7 @@ export async function advanceGeneration(gen: Tables<"generations">): Promise<Tab
         progress: isGif ? 90 : 100,
         status: isGif ? "processing" : "completed",
         completed_at: isGif ? null : new Date().toISOString(),
-        params: { ...params, currentClip: nextIdx, clipProgress: 100, videoReady: isGif ? true : undefined } as unknown as Json,
+        params: { ...params, currentClip: nextIdx, clipProgress: 100, videoReady: isGif ? true : undefined } as never,
       })
       .eq("id", gen.id)
       .select("*")
@@ -207,7 +207,7 @@ export async function advanceGeneration(gen: Tables<"generations">): Promise<Tab
       output_paths: outputs,
       provider_job_ids: ids,
       progress: Math.round((nextIdx / total) * (gen.kind === "gif" ? 90 : 100)),
-      params: nextParams as unknown as Json,
+      params: nextParams as never,
     })
     .eq("id", gen.id)
     .select("*")

@@ -97,7 +97,7 @@ export const Route = createFileRoute("/api/chat")({
             user_id: caller.userId,
             role: "user",
             client_id: body.message.id,
-            parts: body.message.parts as Json,
+            parts: body.message.parts as never,
             model_id: modelId,
           });
           if (error) return jsonError(500, "Could not save your message.");

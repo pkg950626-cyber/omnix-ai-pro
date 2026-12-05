@@ -59,7 +59,7 @@ export const generateVoice = createServerFn({ method: "POST" })
     const admin = await acc.getAdmin();
     const { data: gen, error } = await admin
       .from("generations")
-      .insert({ user_id: acct.userId, kind: "voice", status: "processing", prompt: data.text, model_id: "google/gemini-3.1-flash-tts-preview", params: { voice: data.voice, style: data.style ?? null } as Json })
+      .insert({ user_id: acct.userId, kind: "voice", status: "processing", prompt: data.text, model_id: "google/gemini-3.1-flash-tts-preview", params: { voice: data.voice, style: data.style ?? null } as never })
       .select("*")
       .single();
     if (error || !gen) throw new Error(error?.message ?? "Could not create job");
@@ -107,7 +107,7 @@ export const enhanceImage = createServerFn({ method: "POST" })
     if (dlErr || !file) throw new Error("Could not read the image");
     const { data: gen, error } = await admin
       .from("generations")
-      .insert({ user_id: acct.userId, kind: "image", status: "processing", prompt: `Image enhancer: ${data.mode}`, style: "enhance", model_id: "openai/gpt-image-2.5-sunburst", params: { mode: data.mode, sourcePath: data.sourcePath } as Json })
+      .insert({ user_id: acct.userId, kind: "image", status: "processing", prompt: `Image enhancer: ${data.mode}`, style: "enhance", model_id: "openai/gpt-image-2.5-sunburst", params: { mode: data.mode, sourcePath: data.sourcePath } as never })
       .select("*")
       .single();
     if (error || !gen) throw new Error(error?.message ?? "Could not create job");

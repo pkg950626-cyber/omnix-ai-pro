@@ -34,7 +34,7 @@ use the editor.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate + `AppShell` sidebar); public pages are top-level routes. Why: session lives in browser storage.
 - All AI calls go through `@lovable.dev/ai-gateway` inside `createServerFn` handlers (or `src/routes/api/*` for streaming); never in browser code. Why: keys stay server-side.
 - Every paid action loads the caller via `loadAccount()` from `src/server/account.server.ts` (dynamic import inside the handler), then `assertUsageAllowed` → `charge` → work → `refund` on failure. Why: owner exemption, plan caps, rate limits and idempotent credits are enforced in one place.
-- Owner status comes only from the `user_roles` table (`is_owner` RPC through the caller's RLS client), granted by a database trigger to verified owner emails. Never derive it from profile fields or the browser.
+- Owner status comes only from the `user_roles` table (`is_owner` RPC through the caller's RLS client), held by the two existing owner rows; signup never grants it (signup auto-confirms). Never derive it from profile fields or the browser.
 - Credits change only through the `apply_credit_change` SQL function (service role only, idempotent on `(ref_id, kind)`). Users cannot write `credits`, `plan_id` or `status` (column grants).
 - Pure pricing/duration rules live in `src/lib/billing.ts` and are unit-tested in `src/test/billing.test.ts`.
 - Generated files go in the private `media` bucket at `<userId>/...`; the UI shows them with signed URLs. Public buckets are blocked in this workspace.

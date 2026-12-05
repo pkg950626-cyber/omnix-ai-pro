@@ -92,7 +92,7 @@ export const generateImages = createServerFn({ method: "POST" })
         prompt: data.prompt,
         style: data.style ?? null,
         model_id: model.id,
-        params: { aspect: data.aspect, quality: data.quality, count: data.count } as Json,
+        params: { aspect: data.aspect, quality: data.quality, count: data.count } as never,
       })
       .select("*")
       .single();
@@ -202,7 +202,7 @@ async function createVideoJob(
       prompt: data.prompt,
       style: data.style ?? null,
       model_id: model.id,
-      params: params as unknown as Json,
+      params: params as never,
     })
     .select("*")
     .single();
@@ -290,7 +290,7 @@ export const createGifJob = createServerFn({ method: "POST" })
           style: data.style ?? null,
           progress: 90,
           output_paths: [data.sourcePath],
-          params: { mode: "video", seconds: data.seconds, clips: [data.seconds], currentClip: 1, videoReady: true, gif: data.gif } as Json,
+          params: { mode: "video", seconds: data.seconds, clips: [data.seconds], currentClip: 1, videoReady: true, gif: data.gif } as never,
         })
         .select("*")
         .single();
